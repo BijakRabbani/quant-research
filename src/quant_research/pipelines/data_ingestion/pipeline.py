@@ -1,0 +1,72 @@
+from kedro.pipeline import Pipeline, Node
+from .nodes import (
+    ingest_ksei_data, 
+    extract_listing_data, 
+    ingest_jci_value,
+    extract_trading_date,
+    extract_stock_listed,
+    ingest_market_data,
+    get_rebalancing_dates,
+    calculate_daily_return,
+    calculate_monthly_return,
+)
+
+def create_pipeline(**kwargs):
+    return Pipeline(
+        [
+            Node(
+                ingest_ksei_data,
+                None,
+                "ksei_raw_data",
+                name="ingest_ksei_raw_data",
+            ),
+            Node(
+                extract_listing_data,
+                "ksei_raw_data",
+                "listing_data",
+                name="extract_listing_data",
+            ),
+            Node(
+                ingest_jci_value,
+                ["params:start_date", "params:interval"],
+                "jci_values",
+                name="ingest_jci_value",
+            ),
+            Node(
+                extract_trading_date,
+                'jci_values',
+                "date_list",
+                name="extract_trading_date",
+            ),
+            Node(
+                extract_stock_listed,
+                ['listing_data', 'date_list'],
+                "stock_listed",
+                name="extract_stock_listed",
+            ),
+            Node(
+                ingest_market_data,
+                ["stock_listed", "params:interval"],
+                ["close", "adj_close", "high", "low", "open", "volume"],
+                name="ingest_market_data",
+            ),
+            Node(
+                get_rebalancing_dates,
+                ['date_list','params:backtest_params'],
+                "rebalancing_dates",
+                name="get_rebalancing_dates",
+            ),
+            Node(
+                calculate_daily_return,
+                "adj_close",
+                "daily_return",
+                name="calculate_daily_return",
+            ),
+            Node(
+                calculate_monthly_return,
+                ["adj_close", "rebalancing_dates"],
+                "monthly_return",
+                name="calculate_monthly_return",
+            ),
+        ]
+    )

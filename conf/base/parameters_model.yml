@@ -1,0 +1,26 @@
+universe_threshold: 100
+factor_universe_threshold: 20
+risk_free_rate: 0.0
+
+risk_model:
+  window: 504
+
+expected_return:
+  window: 24
+
+min_var_params:
+  objective: min_var
+  
+max_util_params:
+  objective: max_util
+  risk_aversion: 0.7
+
+max_sharpe_params:
+  objective: max_sharpe
+  risk_free_rate: ${risk_free_rate}
+
+backtest_params:
+  start_date: '2010-01-01'
+  end_date: '2024-12-31'
+  initial_cash: 1000000000000
+  risk_free_rate: ${risk_free_rate}

@@ -81,3 +81,6 @@ select = [
     "T201", # Print Statement
 ]
 ignore = ["E501"]  # Ruff format takes care of line-too-long
+
+[tool.kedro_telemetry]
+project_id = "f08dc8d8a7dc400fa06385f4a0115bce"

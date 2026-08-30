@@ -1,4 +1,206 @@
 # Here you can define all your datasets by using simple YAML syntax.
 #
 # Documentation for this file format can be found in "The Data Catalog"
-# Link: https://docs.kedro.org/en/stable/catalog-data/introduction/#data-catalog
+# Link: https://docs.kedro.org/en/stable/data/data_catalog.html
+
+# Raw data
+ksei_raw_data:
+  type: pandas.CSVDataset
+  filepath: data/01_raw/ksei_raw_data.csv
+
+listing_data:
+  type: pandas.CSVDataset
+  filepath: data/01_raw/listing_data.csv
+
+jci_values:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/jci_value.parquet
+
+date_list:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/date_list.parquet
+
+date_end_of_month:
+  type: pandas.ParquetDataset
+  filepath: data/01_raw/date_end_of_month.parquet
+
+stock_listed:
+  type: pandas.ParquetDataset
+  filepath: data/01_raw/stock_listed.parquet
+
+rebalancing_dates:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/rebalancing_dates.parquet
+
+close:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/close.parquet
+
+adj_close:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/adj_close.parquet
+
+high:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/high.parquet
+
+low:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/low.parquet
+
+open:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/open.parquet
+
+volume:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/volume.parquet
+
+trading_value:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/trading_value.parquet
+
+daily_return:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/daily_return.parquet
+
+monthly_return:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/monthly_return.parquet
+
+# Features
+trading_value_ma_126:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/trading_value_ma_126.parquet
+
+momentum_21:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/momentum_21.parquet
+  
+momentum_63:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/momentum_63.parquet
+
+momentum_126:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/momentum_126.parquet
+
+volatility_21:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/volatility_21.parquet
+  
+volatility_63:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/volatility_63.parquet
+
+volatility_126:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/volatility_126.parquet
+
+# Universe
+universe:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/universe.parquet
+
+momentum_factor_universe:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/momentum_factor_universe.parquet
+
+# Risk model
+sample_covariance_matrix:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/sample_covariance_matrix.parquet
+
+ewma_covariance_matrix:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/ewma_covariance_matrix.parquet
+
+ledoit_wolf_covariance_matrix:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/ledoit_wolf_covariance_matrix.parquet
+
+OAS_covariance_matrix:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/OAS_covariance_matrix.parquet
+
+# Expected return
+mean_exp_ret:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/mean_exp_ret.parquet
+
+exp_ret_CAPM:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/exp_ret_CAPM.parquet
+
+# Portfolio
+equal_port_weights:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/equal_port_weights.parquet
+
+equal_port_values:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/equal_port_values.parquet
+
+equal_port_shares:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/equal_port_shares.parquet
+
+min_var_port_weights:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/min_var_port_weights.parquet
+
+min_var_port_values:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/min_var_port_values.parquet
+
+min_var_port_shares:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/min_var_port_shares.parquet
+
+max_util_port_weights:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/max_util_port_weights.parquet
+
+max_util_port_values:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/max_util_port_values.parquet
+
+max_util_port_shares:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/max_util_port_shares.parquet
+
+max_sharpe_port_weights:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/max_sharpe_port_weights.parquet
+
+max_sharpe_port_values:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/max_sharpe_port_values.parquet
+
+max_sharpe_port_shares:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/max_sharpe_port_shares.parquet
+
+risk_parity_port_weights:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/risk_parity_port_weights.parquet
+
+risk_parity_port_values:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/risk_parity_port_values.parquet
+
+risk_parity_port_shares:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/risk_parity_port_shares.parquet
+
+hrp_port_weights:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/hrp_port_weights.parquet
+
+hrp_port_values:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/hrp_port_values.parquet
+
+hrp_port_shares:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/07_model_output/hrp_port_shares.parquet
