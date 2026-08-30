@@ -9,8 +9,11 @@ ksei_raw_data:
   filepath: data/01_raw/ksei_raw_data.csv
 
 listing_data:
-  type: pandas.CSVDataset
-  filepath: data/01_raw/listing_data.csv
+  type: quant_research.utils.datasets.CustomExcelDataset
+  filepath: data/01_raw/listing_data.xlsx
+  append: True
+  key_column: stock
+  sort_by: stock
 
 jci_values:
   type: quant_research.utils.datasets.CustomParquetDataset

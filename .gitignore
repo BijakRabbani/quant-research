@@ -11,6 +11,7 @@ conf/**/*credentials*
 
 # ignore everything in the following folders
 data/**
+!data/01_raw/listing_data.xlsx
 
 # except their sub-folders
 !data/**/

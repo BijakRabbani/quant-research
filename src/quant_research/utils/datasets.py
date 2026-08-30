@@ -43,3 +43,43 @@ class CustomParquetDataset(AbstractDataset):
     
     def exists(self):
         return os.path.exists(self.filepath)
+
+
+class CustomExcelDataset(AbstractDataset):
+    """
+    Dataset class to load and save Excel files.
+    It can append data to existing file, drop duplicates based on key column, and sort by specific column.
+    """
+    def __init__(self, filepath: str, append=True, key_column=None, sort_by=None):
+        self.filepath = filepath
+        self.append = append
+        self.key_column = key_column
+        self.sort_by = sort_by
+
+    def _load(self) -> pd.DataFrame:
+        """
+        """
+        data = pd.read_excel(self.filepath)
+        return data
+
+    def _save(self, data: pd.DataFrame) -> None:
+        """
+        """
+        if self.append:    
+            try:
+                old_data = pd.read_excel(self.filepath)
+            except FileNotFoundError:
+                old_data = pd.DataFrame()
+            data = pd.concat([old_data,data])
+            
+        if self.key_column is not None:
+            data = data.drop_duplicates(self.key_column)
+        
+        if self.sort_by is not None:
+            data = data.sort_values(self.sort_by)
+        
+        data.to_excel(self.filepath, index=False)
+        
+    def _describe(self) -> Dict[str, Any]:
+        """"""
+        return dict(filepath=self.filepath)
