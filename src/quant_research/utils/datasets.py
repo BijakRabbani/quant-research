@@ -45,9 +45,9 @@ class CustomParquetDataset(AbstractDataset):
         return os.path.exists(self.filepath)
 
 
-class CustomExcelDataset(AbstractDataset):
+class CustomCSVDataset(AbstractDataset):
     """
-    Dataset class to load and save Excel files.
+    Dataset class to load and save CSV files.
     It can append data to existing file, drop duplicates based on key column, and sort by specific column.
     """
     def __init__(self, filepath: str, append=True, key_column=None, sort_by=None):
@@ -59,7 +59,7 @@ class CustomExcelDataset(AbstractDataset):
     def _load(self) -> pd.DataFrame:
         """
         """
-        data = pd.read_excel(self.filepath)
+        data = pd.read_csv(self.filepath)
         return data
 
     def _save(self, data: pd.DataFrame) -> None:
@@ -67,7 +67,7 @@ class CustomExcelDataset(AbstractDataset):
         """
         if self.append:    
             try:
-                old_data = pd.read_excel(self.filepath)
+                old_data = pd.read_csv(self.filepath)
             except FileNotFoundError:
                 old_data = pd.DataFrame()
             data = pd.concat([old_data,data])
@@ -78,7 +78,7 @@ class CustomExcelDataset(AbstractDataset):
         if self.sort_by is not None:
             data = data.sort_values(self.sort_by)
         
-        data.to_excel(self.filepath, index=False)
+        data.to_csv(self.filepath, index=False)
         
     def _describe(self) -> Dict[str, Any]:
         """"""

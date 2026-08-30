@@ -11,7 +11,7 @@ conf/**/*credentials*
 
 # ignore everything in the following folders
 data/**
-!data/01_raw/listing_data.xlsx
+!data/01_raw/listing_data.csv
 
 # except their sub-folders
 !data/**/
@@ -27,6 +27,8 @@ data/**
 
 ##########################
 # Common files
+
+_test.py
 
 # IntelliJ
 .idea/

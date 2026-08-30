@@ -24,7 +24,7 @@ def create_pipeline(**kwargs):
                 extract_listing_data,
                 "ksei_raw_data",
                 "listing_data",
-                name="extract_listing_data",
+                name="update_listing_data",
             ),
             Node(
                 ingest_jci_value,
