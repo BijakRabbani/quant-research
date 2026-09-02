@@ -134,9 +134,16 @@ def ingest_market_data(stock_listed: pd.DataFrame, interval: str) -> pd.DataFram
     
     # Impute Volume
     data.loc[:,pd.IndexSlice['volume',:]] = data.loc[:,pd.IndexSlice['volume',:]].fillna(0)
-    
-    # Validation
-    # data = drop_outliers(data)
+
+    return data
+
+
+def clean_market_data(data: pd.DataFrame, stock_listed: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    '''
+    Clean market data, remove outliers, impute missing price, and separate
+    '''
+    # REmove outliers
+    data = drop_outliers(data)
     
     # Impute Price
     data = data.ffill()

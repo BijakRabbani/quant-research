@@ -31,7 +31,11 @@ def matrix_op(func):
 
 
 def transpose(data):
-    temp = data.copy()
+    if type(data) == pd.Series:
+        temp = data.to_frame().copy()
+    else:
+        temp = data.copy()
+
     column_name = temp.columns[0]
     temp = temp.reset_index(['date', 'stock'])
     result = temp.pivot_table(columns='stock', 

@@ -35,6 +35,10 @@ rebalancing_dates:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/01_raw/rebalancing_dates.parquet
 
+raw_market_data:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/raw_market_data.parquet
+
 close:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/03_primary/close.parquet

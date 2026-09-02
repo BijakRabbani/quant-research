@@ -6,6 +6,7 @@ from .nodes import (
     extract_trading_date,
     extract_stock_listed,
     ingest_market_data,
+    clean_market_data,
     get_rebalancing_dates,
     calculate_daily_return,
     calculate_monthly_return,
@@ -47,8 +48,14 @@ def create_pipeline(**kwargs):
             Node(
                 ingest_market_data,
                 ["stock_listed", "params:interval"],
-                ["close", "adj_close", "high", "low", "open", "volume"],
+                "raw_market_data",
                 name="ingest_market_data",
+            ),
+            Node(
+                clean_market_data,
+                ["raw_market_data", "stock_listed"],
+                ["close", "adj_close", "high", "low", "open", "volume"],
+                name="clean_market_data",
             ),
             Node(
                 get_rebalancing_dates,

@@ -18,5 +18,5 @@ if __name__ == "__main__":
         context = session.load_context()
         session.run(
             pipeline_name='data_ingestion',
-            node_names=['calculate_daily_return'],
+            node_names=['clean_market_data'],
             )
