@@ -1,0 +1,44 @@
+import pandas as pd
+import numpy as np
+from ...utils import matrix_op
+
+
+def calculate_multi_periods_features(data: pd.DataFrame, func, windows: int) -> pd.DataFrame:
+    '''
+    Calculate list of features for multiple periods
+    '''
+    result = []
+    for window in windows:
+        result.append(func(data, window))
+    return result
+
+
+def multiplication(data1: pd.DataFrame, data2: pd.DataFrame) -> pd.DataFrame:
+    return data1 * data2 
+
+
+@matrix_op
+def moving_average(data: pd.DataFrame, window: str) -> pd.DataFrame:
+    return data.rolling(window=window).mean()
+
+
+@matrix_op
+def momentum(data: pd.DataFrame, window: str) -> pd.DataFrame:
+    return np.log(data / data.shift(window))
+
+
+@matrix_op
+def volatility(data: pd.DataFrame, window: str) -> pd.DataFrame:
+    return data.rolling(window=window).std()
+
+
+def calculate_ma(data: pd.DataFrame, windows: list) -> pd.DataFrame:
+    return calculate_multi_periods_features(data, moving_average, windows)
+
+
+def calculate_momentum(data: pd.DataFrame, windows: list) -> pd.DataFrame:
+    return calculate_multi_periods_features(data, momentum, windows)
+
+
+def calculate_vol(data: pd.DataFrame, windows: list) -> pd.DataFrame:
+    return calculate_multi_periods_features(data, volatility, windows)

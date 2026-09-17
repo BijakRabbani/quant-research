@@ -142,8 +142,8 @@ def clean_market_data(data: pd.DataFrame, stock_listed: pd.DataFrame) -> tuple[p
     '''
     Clean market data, remove outliers, impute missing price, and separate
     '''
-    # REmove outliers
-    data = drop_outliers(data)
+    # Remove outliers
+    data = drop_outliers_iqr(data, 1.5)
     
     # Impute Price
     data = data.ffill()
@@ -191,6 +191,36 @@ def drop_outliers(data):
         end_id += 240
         
     return result.swaplevel(axis=1)
+
+
+def drop_outliers_iqr(data, mul):
+    '''
+    Remove outliers, using IQR
+    '''
+    result = data.copy()
+    start_id = 0
+    end_id = 240
+    while start_id < data.index.shape[0]:
+        
+        if end_id > data.index.shape[0]:
+            start_id = data.index.shape[0] - 240
+        
+        temp = data.iloc[start_id:end_id]
+        q1 = temp.quantile(0.25)
+        q3 = temp.quantile(0.75)
+        iqr = q3 - q1
+        lower_bound = q1 - mul * iqr
+        upper_bound = q3 + mul * iqr
+        outliers = (temp < lower_bound) | (temp > upper_bound)
+        outlier_stocks = outliers.columns[outliers.sum(axis=0) > 0]
+        for stock in outlier_stocks:
+            outlier_date = outliers.index[outliers[stock]]
+            result.loc[outlier_date, stock] = np.nan
+   
+        start_id += 240
+        end_id += 240
+        
+    return result
 
 
 def get_rebalancing_dates(date_list: pd.Series, backtest_params: dict) -> pd.DataFrame:

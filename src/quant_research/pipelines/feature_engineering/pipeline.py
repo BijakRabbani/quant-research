@@ -1,0 +1,51 @@
+from kedro.pipeline import Pipeline, Node
+from kedro.config import OmegaConfigLoader
+from kedro.framework.project import settings
+from .nodes import (
+    multiplication,
+    calculate_ma,
+    calculate_momentum,
+    calculate_vol,
+)
+
+
+def load_parameters():
+    '''
+    Load parameters from the configuration files
+    '''
+    conf_path = str(settings.CONF_SOURCE)
+    conf_loader = OmegaConfigLoader(conf_source=conf_path)
+    parameters = conf_loader["parameters"]
+    return parameters
+
+
+def create_pipeline(**kwargs):
+    parameters = load_parameters()
+    return Pipeline(
+        [
+            Node(
+                multiplication,
+                ['close','volume'],
+                "trading_value",
+                name="calculate_trading_value",
+            ),
+            Node(
+                calculate_ma,
+                ["trading_value","params:feature_windows"],
+                [f"trading_value_ma_{window}" for window in parameters['feature_windows']],
+                name="calculate_trading_value_ma",
+            ),
+            Node(
+                calculate_momentum,
+                ["adj_close","params:feature_windows"],
+                [f"momentum_{window}" for window in parameters['feature_windows']],
+                name="calculate_momentum",
+            ),
+            Node(
+                calculate_vol,
+                ["adj_close","params:feature_windows"],
+                [f"volatility_{window}" for window in parameters['feature_windows']],
+                name="calculate_vol",
+            ),
+        ]
+    )
