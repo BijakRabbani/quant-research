@@ -6,6 +6,7 @@ from .nodes import (
     calculate_ma,
     calculate_momentum,
     calculate_vol,
+    calculate_days_since_listing,
 )
 
 
@@ -23,6 +24,12 @@ def create_pipeline(**kwargs):
     parameters = load_parameters()
     return Pipeline(
         [
+            Node(
+                calculate_days_since_listing,
+                ["stock_listed","listing_data"],
+                'days_since_listing',
+                name="calculate_days_since_listing",
+            ),
             Node(
                 multiplication,
                 ['close','volume'],

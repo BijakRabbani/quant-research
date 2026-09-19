@@ -42,3 +42,13 @@ def calculate_momentum(data: pd.DataFrame, windows: list) -> pd.DataFrame:
 
 def calculate_vol(data: pd.DataFrame, windows: list) -> pd.DataFrame:
     return calculate_multi_periods_features(data, volatility, windows)
+
+
+def calculate_days_since_listing(stock_listed: pd.DataFrame, listing_data: pd.Series) -> pd.DataFrame:
+    '''
+    Calculate days since listing for each stock
+    '''
+    listing_data = listing_data.set_index('stock')['listing_date']
+    stock_listed['listing_date'] = pd.to_datetime(stock_listed['stock'].map(listing_data.to_dict()))
+    stock_listed['days_since_listing'] = (stock_listed['date'] - stock_listed['listing_date']).dt.days
+    return stock_listed.drop(columns=['listing_date']).set_index(['date', 'stock']).sort_index()
