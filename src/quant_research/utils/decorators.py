@@ -1,5 +1,7 @@
 import functools
 import pandas as pd
+from kedro.config import OmegaConfigLoader
+ 
 
 def matrix_op(func):
     '''
@@ -48,4 +50,13 @@ def transpose(data):
 def invtranspose(dataT):
     dataT = dataT.reset_index().melt(id_vars='date')
     dataT = dataT.set_index(['date', 'stock'])
+
+    # Get stock listed from config for indexing
+    conf_loader = OmegaConfigLoader(conf_source='conf/base')
+    index_path = conf_loader.get('catalog')['stock_listed']['filepath']
+    stock_listed = pd.read_parquet(index_path)
+
+    # Reindex the dataT with stock listed to ensure consistency
+    dataT = dataT.reindex(stock_listed)
+
     return dataT
