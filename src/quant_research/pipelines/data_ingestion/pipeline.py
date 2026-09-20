@@ -7,6 +7,7 @@ from .nodes import (
     extract_stock_listed,
     ingest_market_data,
     clean_market_data,
+    get_end_of_month_dates,
     get_rebalancing_dates,
     calculate_daily_return,
     calculate_monthly_return,
@@ -58,8 +59,14 @@ def create_pipeline(**kwargs):
                 name="clean_market_data",
             ),
             Node(
+                get_end_of_month_dates,
+                ['date_list'],
+                "date_end_of_month",
+                name="get_end_of_month_dates",
+            ),
+            Node(
                 get_rebalancing_dates,
-                ['date_list','params:backtest_params'],
+                ['date_end_of_month','params:backtest_params'],
                 "rebalancing_dates",
                 name="get_rebalancing_dates",
             ),

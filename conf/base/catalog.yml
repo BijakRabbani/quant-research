@@ -24,7 +24,7 @@ date_list:
   filepath: data/01_raw/date_list.parquet
 
 date_end_of_month:
-  type: pandas.ParquetDataset
+  type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/01_raw/date_end_of_month.parquet
 
 stock_listed:

@@ -223,13 +223,20 @@ def drop_outliers_iqr(data, mul):
     return result
 
 
-def get_rebalancing_dates(date_list: pd.Series, backtest_params: dict) -> pd.DataFrame:
+def get_rebalancing_dates(date_eom: pd.Series, backtest_params: dict) -> pd.DataFrame:
     '''
     Get rebalancing dates within backtest period
     '''
+    return date_eom.loc[(date_eom >= backtest_params['start_date']) & (date_eom <= backtest_params['end_date'])].to_frame('rebalancing_dates')
+
+
+def get_end_of_month_dates(date_list: pd.Series) -> pd.DataFrame:
+    '''
+    Get end of month dates
+    '''
     eom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='last')
     date_eom = date_list.loc[eom_id.index]
-    return date_eom.loc[(date_eom >= backtest_params['start_date']) & (date_eom <= backtest_params['end_date'])].to_frame('rebalancing_dates')
+    return date_eom.to_frame('date_end_of_month')
 
 
 @matrix_op
