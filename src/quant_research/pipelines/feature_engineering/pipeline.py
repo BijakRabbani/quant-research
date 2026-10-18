@@ -6,6 +6,7 @@ from .nodes import (
     calculate_ma,
     calculate_momentum,
     calculate_vol,
+    calculate_reversal,
     calculate_days_since_listing,
 )
 
@@ -53,6 +54,12 @@ def create_pipeline(**kwargs):
                 ["adj_close","params:feature_windows"],
                 [f"volatility_{window}" for window in parameters['feature_windows']],
                 name="calculate_vol",
+            ),
+            Node(
+                calculate_reversal,
+                ["adj_close","params:reversal_windows"],
+                [f"reversal_{window}" for window in parameters['reversal_windows']],
+                name="calculate_reversal",
             ),
         ]
     )

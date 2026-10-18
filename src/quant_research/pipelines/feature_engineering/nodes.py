@@ -28,6 +28,11 @@ def momentum(data: pd.DataFrame, window: str) -> pd.DataFrame:
 
 
 @matrix_op
+def reversal(data: pd.DataFrame, window: str) -> pd.DataFrame:
+    return -np.log(data / data.shift(window))
+
+
+@matrix_op
 def volatility(data: pd.DataFrame, window: str) -> pd.DataFrame:
     return data.rolling(window=window).std()
 
@@ -42,6 +47,10 @@ def calculate_momentum(data: pd.DataFrame, windows: list) -> pd.DataFrame:
 
 def calculate_vol(data: pd.DataFrame, windows: list) -> pd.DataFrame:
     return calculate_multi_periods_features(data, volatility, windows)
+
+
+def calculate_reversal(data: pd.DataFrame, windows: list) -> pd.DataFrame:
+    return calculate_multi_periods_features(data, reversal, windows)
 
 
 def calculate_days_since_listing(stock_listed: pd.DataFrame, listing_data: pd.Series) -> pd.DataFrame:

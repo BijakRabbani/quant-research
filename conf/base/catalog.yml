@@ -108,10 +108,30 @@ volatility_126:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/04_feature/volatility_126.parquet
 
-# Universe
-universe:
+reversal_5:
   type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/03_primary/universe.parquet
+  filepath: data/04_feature/reversal_5.parquet
+
+reversal_10:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/reversal_10.parquet
+
+reversal_15:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/reversal_15.parquet
+
+reversal_21:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/reversal_21.parquet
+
+# Universe
+age_universe:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/age_universe.parquet
+
+investable_universe:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/investable_universe.parquet
 
 momentum_factor_universe:
   type: quant_research.utils.datasets.CustomParquetDataset

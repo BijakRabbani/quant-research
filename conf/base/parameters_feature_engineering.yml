@@ -1,1 +1,2 @@
 feature_windows: [21, 63, 126]
+reversal_windows: [5, 10, 15, 21]
