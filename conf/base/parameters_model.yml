@@ -20,7 +20,7 @@ max_sharpe_params:
   risk_free_rate: ${risk_free_rate}
 
 backtest_params:
-  start_date: '2010-01-01'
+  start_date: '2009-12-30'
   end_date: '2024-12-31'
   initial_cash: 1000000000000
   risk_free_rate: ${risk_free_rate}

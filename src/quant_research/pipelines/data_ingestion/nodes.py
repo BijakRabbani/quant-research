@@ -223,11 +223,11 @@ def drop_outliers_iqr(data, mul):
     return result
 
 
-def get_rebalancing_dates(date_eom: pd.Series, backtest_params: dict) -> pd.DataFrame:
-    '''
-    Get rebalancing dates within backtest period
-    '''
-    return date_eom.loc[(date_eom >= backtest_params['start_date']) & (date_eom <= backtest_params['end_date'])].to_frame('rebalancing_dates')
+# def get_rebalancing_dates(date_eom: pd.Series, backtest_params: dict) -> pd.DataFrame:
+#     '''
+#     Get rebalancing dates within backtest period
+#     '''
+#     return date_eom.loc[(date_eom >= backtest_params['start_date']) & (date_eom <= backtest_params['end_date'])].to_frame('rebalancing_dates')
 
 
 def get_end_of_month_dates(date_list: pd.Series) -> pd.DataFrame:
@@ -237,6 +237,15 @@ def get_end_of_month_dates(date_list: pd.Series) -> pd.DataFrame:
     eom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='last')
     date_eom = date_list.loc[eom_id.index]
     return date_eom.to_frame('date_end_of_month')
+
+
+def get_first_of_month_dates(date_list: pd.Series) -> pd.DataFrame:
+    '''
+    Get first of month dates
+    '''
+    fom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='first')
+    date_fom = date_list.loc[fom_id.index]
+    return date_fom.to_frame('date_first_of_month')
 
 
 @matrix_op

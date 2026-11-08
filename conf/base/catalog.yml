@@ -27,6 +27,10 @@ date_end_of_month:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/01_raw/date_end_of_month.parquet
 
+date_first_of_month:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/date_first_of_month.parquet
+
 stock_listed:
   type: pandas.ParquetDataset
   filepath: data/01_raw/stock_listed.parquet

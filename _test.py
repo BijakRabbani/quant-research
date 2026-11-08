@@ -17,6 +17,6 @@ if __name__ == "__main__":
     with KedroSession.create(project_path=project_path) as session:
         context = session.load_context()
         session.run(
-            pipeline_name='feature_engineering',
-            # node_names=['calculate_trading_value_ma']
+            pipeline_name='data_ingestion',
+            node_names=['get_first_of_month_dates']
             )
