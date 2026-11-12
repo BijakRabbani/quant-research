@@ -106,5 +106,5 @@ def evaluate_portfolio(port_value: pd.Series, risk_free_rate: float=0):
     excess_return = port_ret - daily_rf
     metrics['Sharpe Ratio'] = excess_return.mean() / excess_return.std() * np.sqrt(252)
 
-    metrics['Max Drawdown'] = (port_value / port_value.expanding().max() - 1).min()
+    metrics['Max Drawdown'] = (port_value / port_value.cummax() - 1).min()
     return pd.Series(metrics)
