@@ -49,16 +49,50 @@ def run_backtest(
             previous_date = trading_dates[trading_dates < date].iloc[-1]
             curr_target_weight = strategy.rebalance(previous_date)
             
-            # Execute trades
-            port.shares.loc[date] = np.floor((port.aum.loc[date] * curr_target_weight) / curr_price)
-            port.cash.loc[date] = port.aum.loc[date] - (port.shares.loc[date] * curr_price).sum()
+            # Calculate target trades
+            target_shares = np.floor((port.aum.loc[date] * curr_target_weight) / curr_price)
+            trade_shares = target_shares - port.shares.loc[previous_date]
+            sell_trade = trade_shares[trade_shares<0]
+            buy_trade = trade_shares[trade_shares>0]
 
-            # Update weights after rebalancing
-            port.update_weights(date, curr_price)
+            # Execute sell
+            sell_value = (
+                sell_trade.abs() 
+                * curr_price 
+                * (1 - (backtest_params['slippage_cost'] + backtest_params['sell_fee']))
+            ).sum()
+            port.cash.loc[date] = port.cash.loc[previous_date] + sell_value
+
+            # Execute buy
+            buy_value = (
+                buy_trade 
+                * curr_price 
+                * (1 + (backtest_params['slippage_cost'] + backtest_params['buy_fee']))
+            ).sum()
+
+            # Adjust buy trade if buy cost higher than available cash
+            if buy_value > port.cash.loc[date]:
+                buy_trade = np.floor(buy_trade * port.cash.loc[date] / buy_value)
+                buy_value = (
+                    buy_trade 
+                    * curr_price 
+                    * (1 + (backtest_params['slippage_cost'] + backtest_params['buy_fee']))
+                ).sum()
+            port.cash.loc[date] = port.cash.loc[date] - buy_value
+
+            # Update shares
+            port.shares.loc[date] = (
+                port.shares.loc[previous_date] 
+                + sell_trade.reindex(stocks).fillna(0)
+                + buy_trade.reindex(stocks).fillna(0)
+            )
+
+            # Update portfolio after rebalancing
+            port.update_all(date, curr_price)
 
     port_weight = pd.concat([port.shares.stack(), port.weights.stack()], axis=1)
     port_weight.columns = ['shares','weights']
-    return port.aum, port_weight
+    return port.aum, port.cash, port_weight
 
 
 def evaluate_portfolio(port_value: pd.Series, risk_free_rate: float=0):

@@ -1,6 +1,6 @@
 universe_threshold: 100
 factor_universe_threshold: 20
-risk_free_rate: 0.0
+risk_free_rate: 0.04
 
 risk_model:
   window: 504
@@ -24,3 +24,6 @@ backtest_params:
   end_date: '2024-12-31'
   initial_cash: 1000000000000
   risk_free_rate: ${risk_free_rate}
+  buy_fee: 0.0015
+  sell_fee: 0.0025
+  slippage_cost: 0.001
