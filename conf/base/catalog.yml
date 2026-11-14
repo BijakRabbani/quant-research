@@ -83,6 +83,10 @@ monthly_return:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/03_primary/monthly_return.parquet
 
+future_month_return:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/future_month_return.parquet
+
 # Features
 trading_value_ma_126:
   type: quant_research.utils.datasets.CustomParquetDataset

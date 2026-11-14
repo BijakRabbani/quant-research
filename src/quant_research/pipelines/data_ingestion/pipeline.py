@@ -11,6 +11,7 @@ from .nodes import (
     get_first_of_month_dates,
     calculate_daily_return,
     calculate_monthly_return,
+    calculate_future_month_return,
 )
 
 def create_pipeline(**kwargs):
@@ -81,6 +82,12 @@ def create_pipeline(**kwargs):
                 ["adj_close", "rebalancing_dates"],
                 "monthly_return",
                 name="calculate_monthly_return",
+            ),
+            Node(
+                calculate_future_month_return,
+                "adj_close",
+                "future_month_return",
+                name="calculate_future_month_return",
             ),
         ]
     )
