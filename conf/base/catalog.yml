@@ -92,6 +92,10 @@ trading_value_ma_126:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/04_feature/trading_value_ma_126.parquet
 
+trading_value_ma_21:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/trading_value_ma_21.parquet
+
 momentum_21:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/04_feature/momentum_21.parquet
@@ -131,6 +135,10 @@ reversal_15:
 reversal_21:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/04_feature/reversal_21.parquet
+
+volume_shock:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/04_feature/volume_shock.parquet
 
 # Universe
 age_universe:

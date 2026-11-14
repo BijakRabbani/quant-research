@@ -8,6 +8,7 @@ from .nodes import (
     calculate_vol,
     calculate_reversal,
     calculate_days_since_listing,
+    calculate_volume_shock,
 )
 
 
@@ -39,20 +40,20 @@ def create_pipeline(**kwargs):
             ),
             Node(
                 calculate_ma,
-                ["trading_value","params:feature_windows"],
-                [f"trading_value_ma_{window}" for window in parameters['feature_windows']],
+                ["trading_value","params:trading_value_windows"],
+                [f"trading_value_ma_{window}" for window in parameters['trading_value_windows']],
                 name="calculate_trading_value_ma",
             ),
             Node(
                 calculate_momentum,
-                ["adj_close","params:feature_windows"],
-                [f"momentum_{window}" for window in parameters['feature_windows']],
+                ["adj_close","params:momentum_windows"],
+                [f"momentum_{window}" for window in parameters['momentum_windows']],
                 name="calculate_momentum",
             ),
             Node(
                 calculate_vol,
-                ["adj_close","params:feature_windows"],
-                [f"volatility_{window}" for window in parameters['feature_windows']],
+                ["adj_close","params:volatility_windows"],
+                [f"volatility_{window}" for window in parameters['volatility_windows']],
                 name="calculate_vol",
             ),
             Node(
@@ -60,6 +61,12 @@ def create_pipeline(**kwargs):
                 ["adj_close","params:reversal_windows"],
                 [f"reversal_{window}" for window in parameters['reversal_windows']],
                 name="calculate_reversal",
+            ),
+            Node(
+                calculate_volume_shock,
+                "volume",
+                'volume_shock',
+                name="calculate_volume_shock",
             ),
         ]
     )

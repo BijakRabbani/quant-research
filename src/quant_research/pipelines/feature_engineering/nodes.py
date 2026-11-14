@@ -61,3 +61,13 @@ def calculate_days_since_listing(stock_listed: pd.DataFrame, listing_data: pd.Se
     stock_listed['listing_date'] = pd.to_datetime(stock_listed['stock'].map(listing_data.to_dict()))
     stock_listed['days_since_listing'] = (stock_listed['date'] - stock_listed['listing_date']).dt.days
     return stock_listed.drop(columns=['listing_date']).set_index(['date', 'stock']).sort_index()
+
+@matrix_op
+def calculate_volume_shock(volume: pd.DataFrame) -> pd.DataFrame:
+    '''
+    Calculate spike of number of shares traded.
+    Defined as an increase or decrease in monthly trading volume relative to a stock 12-month average
+    '''
+    monthly_average = volume.rolling(21).mean()
+    yearly_average = volume.shift(21).rolling(252).mean() # Excluding current month
+    return monthly_average / yearly_average
