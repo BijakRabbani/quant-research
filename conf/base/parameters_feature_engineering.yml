@@ -1,4 +1,4 @@
 momentum_windows: [21, 63, 126]
-volatility_windows: [21, 63, 126]
+volatility_windows: [21, 63]
 trading_value_windows: [21, 126]
-reversal_windows: [5, 10, 15]
+reversal_windows: [5, 15]

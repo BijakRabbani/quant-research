@@ -34,7 +34,7 @@ def reversal(data: pd.DataFrame, window: str) -> pd.DataFrame:
 
 @matrix_op
 def volatility(data: pd.DataFrame, window: str) -> pd.DataFrame:
-    return data.rolling(window=window).std()
+    return data.pct_change().rolling(window=window).std()
 
 
 def calculate_ma(data: pd.DataFrame, windows: list) -> pd.DataFrame:
@@ -69,5 +69,5 @@ def calculate_volume_shock(volume: pd.DataFrame) -> pd.DataFrame:
     Defined as an increase or decrease in monthly trading volume relative to a stock 12-month average
     '''
     monthly_average = volume.rolling(21).mean()
-    yearly_average = volume.shift(21).rolling(252).mean() # Excluding current month
+    yearly_average = volume.shift(21).rolling(232).mean() # Excluding current month
     return monthly_average / yearly_average

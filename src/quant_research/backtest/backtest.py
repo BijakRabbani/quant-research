@@ -1,5 +1,7 @@
 import pandas as pd
 import numpy as np
+from tqdm import tqdm
+import statsmodels.api as sm
 
 
 class Portfolio:
@@ -39,7 +41,7 @@ def run_backtest(
     trading_dates = trading_dates[(trading_dates >= backtest_params['start_date']) & (trading_dates <= backtest_params['end_date'])]
     port = Portfolio(backtest_params['initial_cash'], trading_dates.iloc[0], stocks)
     rebalancing_dates = rebalancing_dates[(rebalancing_dates >= backtest_params['start_date']) & (rebalancing_dates <= backtest_params['end_date'])]
-    for date in trading_dates:
+    for date in tqdm(trading_dates):
         
         curr_price = price.loc[date]
 
@@ -98,24 +100,38 @@ def run_backtest(
             # Update portfolio after rebalancing
             port.update_all(date, curr_price)
 
-    metric = evaluate_portfolio(port, backtest_params['risk_free_rate'])
-    return port, metric
+    return port
 
 
-def evaluate_portfolio(port, risk_free_rate: float=0):
+def evaluate_portfolio(port_value: pd.Series, risk_free_rate: float=0, turnover: pd.Series=None, benchmark_value: pd.Series=None):
     
     metrics = {}
-    port_value = port.aum
     port_ret = port_value.pct_change().dropna()
+
+    # Annualized return and std
     metrics['Annualized Return'] = ((port_ret + 1).prod()) ** (252 / port_ret.shape[0]) - 1
     metrics['Annualized Std'] = port_ret.std() * np.sqrt(252)
-    
+
+    # Sharpe ratio
     daily_rf = (1 + risk_free_rate) ** (1 / 252) - 1
     excess_return = port_ret - daily_rf
     metrics['Sharpe Ratio'] = excess_return.mean() / excess_return.std() * np.sqrt(252)
 
+    # Max draw down
     metrics['Max Drawdown'] = (port_value / port_value.cummax() - 1).min()
 
-    metrics['Turnover'] = port.turnover.mean()
+    # Turnover
+    if turnover is not None:
+        metrics['Turnover'] = turnover.mean()
+
+    # Beta and alpha
+    if benchmark_value is not None:
+        benchmark_ret = benchmark_value.loc[port_value.index].pct_change().dropna()
+        y = port_ret - daily_rf
+        x = benchmark_ret - daily_rf
+        x = sm.add_constant(x)
+        model = sm.OLS(y, x).fit()
+        metrics['Alpha'] = model.params.iloc[0] * 252
+        metrics['Beta'] = model.params.iloc[1]
 
     return pd.Series(metrics)
