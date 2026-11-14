@@ -9,6 +9,7 @@ class Portfolio:
         self.cash = pd.Series([initial_cash], index=[start_date], dtype=float, name='cash')
         self.shares = pd.DataFrame(0, columns=stocks, index=[start_date], dtype=float)
         self.weights = pd.DataFrame(0, columns=stocks, index=[start_date], dtype=float)
+        self.turnover = pd.Series()
 
     def update_all(self, date, price):
         self.cash.loc[date] = self.cash.iloc[-1]
@@ -18,6 +19,9 @@ class Portfolio:
 
     def update_weights(self, date, price):
         self.weights.loc[date] = (self.shares.loc[date] * price) / self.aum.loc[date]
+
+    def calculate_turnover(self, buy_value, sell_value, date):
+        self.turnover.loc[date] = (buy_value + sell_value) / (2 * self.aum.loc[date])
 
 
 def run_backtest(
@@ -50,8 +54,8 @@ def run_backtest(
             curr_target_weight = strategy.rebalance(previous_date)
             
             # Calculate target trades
-            target_shares = np.floor((port.aum.loc[date] * curr_target_weight) / curr_price)
-            trade_shares = target_shares - port.shares.loc[previous_date]
+            target_shares = np.floor((port.aum.loc[date] * curr_target_weight) / curr_price).dropna()
+            trade_shares = target_shares.sub(port.shares.loc[previous_date], fill_value=0)
             sell_trade = trade_shares[trade_shares<0]
             buy_trade = trade_shares[trade_shares>0]
 
@@ -87,17 +91,21 @@ def run_backtest(
                 + buy_trade.reindex(stocks).fillna(0)
             )
 
+            # Calculate turnover
+            if date != rebalancing_dates.iloc[0]:
+                port.calculate_turnover(buy_value, sell_value, date)
+
             # Update portfolio after rebalancing
             port.update_all(date, curr_price)
 
-    port_weight = pd.concat([port.shares.stack(), port.weights.stack()], axis=1)
-    port_weight.columns = ['shares','weights']
-    return port.aum, port.cash, port_weight
+    metric = evaluate_portfolio(port, backtest_params['risk_free_rate'])
+    return port, metric
 
 
-def evaluate_portfolio(port_value: pd.Series, risk_free_rate: float=0):
+def evaluate_portfolio(port, risk_free_rate: float=0):
     
     metrics = {}
+    port_value = port.aum
     port_ret = port_value.pct_change().dropna()
     metrics['Annualized Return'] = ((port_ret + 1).prod()) ** (252 / port_ret.shape[0]) - 1
     metrics['Annualized Std'] = port_ret.std() * np.sqrt(252)
@@ -107,4 +115,7 @@ def evaluate_portfolio(port_value: pd.Series, risk_free_rate: float=0):
     metrics['Sharpe Ratio'] = excess_return.mean() / excess_return.std() * np.sqrt(252)
 
     metrics['Max Drawdown'] = (port_value / port_value.cummax() - 1).min()
+
+    metrics['Turnover'] = port.turnover.mean()
+
     return pd.Series(metrics)
