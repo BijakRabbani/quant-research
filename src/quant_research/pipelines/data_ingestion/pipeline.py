@@ -9,9 +9,13 @@ from .nodes import (
     clean_market_data,
     get_end_of_month_dates,
     get_first_of_month_dates,
+    get_end_of_month_dates_in_sample,
+    get_first_of_month_dates_in_sample,
     calculate_daily_return,
     calculate_monthly_return,
     calculate_future_month_return,
+    get_calculation_dates,
+    get_rebalancing_dates
 )
 
 def create_pipeline(**kwargs):
@@ -72,6 +76,30 @@ def create_pipeline(**kwargs):
                 name="get_first_of_month_dates",
             ),
             Node(
+                get_calculation_dates,
+                ['date_list', 'params:start_date_IS'],
+                "calculation_date",
+                name="get_calculation_dates",
+            ),
+            Node(
+                get_rebalancing_dates,
+                ['date_list', 'params:start_date_IS'],
+                "rebalancing_date",
+                name="get_rebalancing_dates",
+            ),
+            Node(
+                get_end_of_month_dates_in_sample,
+                ['date_list', 'params:start_date_IS', 'params:end_date_IS'],
+                "date_end_of_month_is",
+                name="get_end_of_month_dates_in_sample",
+            ),
+            Node(
+                get_first_of_month_dates_in_sample,
+                ['date_list', 'params:start_date_IS', 'params:end_date_IS'],
+                "date_first_of_month_is",
+                name="get_first_of_month_dates_in_sample",
+            ),
+            Node(
                 calculate_daily_return,
                 "adj_close",
                 "daily_return",
@@ -79,7 +107,7 @@ def create_pipeline(**kwargs):
             ),
             Node(
                 calculate_monthly_return,
-                ["adj_close", "rebalancing_dates"],
+                ["adj_close", "rebalancing_date"],
                 "monthly_return",
                 name="calculate_monthly_return",
             ),

@@ -31,13 +31,25 @@ date_first_of_month:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/01_raw/date_first_of_month.parquet
 
+calculation_date:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/calculation_date.parquet
+
+rebalancing_date:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/rebalancing_date.parquet
+
+date_end_of_month_is:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/assessdate_end_of_month_isment_dates.parquet
+
+date_first_of_month_is:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/01_raw/date_first_of_month_is.parquet
+
 stock_listed:
   type: pandas.ParquetDataset
   filepath: data/01_raw/stock_listed.parquet
-
-rebalancing_dates:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/01_raw/rebalancing_dates.parquet
 
 days_since_listing:
   type: quant_research.utils.datasets.CustomParquetDataset
@@ -149,26 +161,14 @@ investable_universe:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/03_primary/investable_universe.parquet
 
-momentum_factor_universe:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/03_primary/momentum_factor_universe.parquet
-
 # Risk model
-sample_covariance_matrix:
+decoupled_covariance_matrix:
   type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/sample_covariance_matrix.parquet
+  filepath: data/07_model_output/decoupled_covariance_matrix.parquet
 
-ewma_covariance_matrix:
+shrinkage_covariance_matrix:
   type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/ewma_covariance_matrix.parquet
-
-ledoit_wolf_covariance_matrix:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/ledoit_wolf_covariance_matrix.parquet
-
-OAS_covariance_matrix:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/OAS_covariance_matrix.parquet
+  filepath: data/07_model_output/shrinkage_covariance_matrix.parquet
 
 # Expected return
 mean_exp_ret:
@@ -180,6 +180,10 @@ exp_ret_CAPM:
   filepath: data/07_model_output/exp_ret_CAPM.parquet
 
 # Portfolio
+momentum_selection:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/momentum_selection.parquet
+
 equal_port_weights:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/07_model_output/equal_port_weights.parquet

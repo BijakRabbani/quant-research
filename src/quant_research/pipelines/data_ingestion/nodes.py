@@ -229,7 +229,7 @@ def get_end_of_month_dates(date_list: pd.Series) -> pd.DataFrame:
     '''
     eom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='last')
     date_eom = date_list.loc[eom_id.index]
-    return date_eom.to_frame('date_end_of_month')
+    return date_eom
 
 
 def get_first_of_month_dates(date_list: pd.Series) -> pd.DataFrame:
@@ -238,7 +238,51 @@ def get_first_of_month_dates(date_list: pd.Series) -> pd.DataFrame:
     '''
     fom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='first')
     date_fom = date_list.loc[fom_id.index]
-    return date_fom.to_frame('date_first_of_month')
+    return date_fom
+
+
+def get_calculation_dates(date_list: pd.Series, start_date_IS: str,) -> pd.DataFrame:
+    '''
+    Get end of month dates
+    '''
+    eom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='last')
+    date_eom = date_list.loc[eom_id.index]
+    date_eom = date_eom[(start_date_IS <= date_eom)]
+    date_eom = date_eom.to_frame('date_end_of_month')
+    return date_eom
+
+
+def get_rebalancing_dates(date_list: pd.Series, start_date_IS: str,) -> pd.DataFrame:
+    '''
+    Get first of month dates
+    '''
+    fom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='first')
+    date_fom = date_list.loc[fom_id.index]
+    date_fom = date_fom[(start_date_IS <= date_fom)]
+    date_fom = date_fom.to_frame('date_first_of_month')
+    return date_fom
+
+
+def get_end_of_month_dates_in_sample(date_list: pd.Series, start_date_IS: str, end_date_IS: str) -> pd.DataFrame:
+    '''
+    Get end of month dates in in-sample period
+    '''
+    eom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='last')
+    date_eom = date_list.loc[eom_id.index]
+    date_eom = date_eom[(start_date_IS <= date_eom) & (date_eom <= end_date_IS)]
+    date_eom = date_eom.to_frame('date_end_of_month')
+    return date_eom
+
+
+def get_first_of_month_dates_in_sample(date_list: pd.Series,  start_date_IS: str, end_date_IS: str) -> pd.DataFrame:
+    '''
+    Get first of month dates in in-sample period
+    '''
+    fom_id = date_list.dt.strftime('%Y-%m').drop_duplicates(keep='first')
+    date_fom = date_list.loc[fom_id.index]
+    date_fom = date_fom[(start_date_IS <= date_fom) & (date_fom <= end_date_IS)]
+    date_fom = date_fom.to_frame('date_first_of_month')
+    return date_fom
 
 
 @matrix_op

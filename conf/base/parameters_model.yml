@@ -4,6 +4,10 @@ risk_free_rate: 0.04
 
 risk_model:
   window: 504
+  variance_halflife: 126
+  correlation_halflife: 252
+
+factor_quantile_threshold: 0.8
 
 expected_return:
   window: 24
