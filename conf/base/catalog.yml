@@ -41,7 +41,7 @@ rebalancing_date:
 
 date_end_of_month_is:
   type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/01_raw/assessdate_end_of_month_isment_dates.parquet
+  filepath: data/01_raw/date_end_of_month_is.parquet
 
 date_first_of_month_is:
   type: quant_research.utils.datasets.CustomParquetDataset
@@ -170,88 +170,7 @@ shrinkage_covariance_matrix:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/07_model_output/shrinkage_covariance_matrix.parquet
 
-# Expected return
-mean_exp_ret:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/mean_exp_ret.parquet
-
-exp_ret_CAPM:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/exp_ret_CAPM.parquet
-
 # Portfolio
 momentum_selection:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/03_primary/momentum_selection.parquet
-
-equal_port_weights:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/equal_port_weights.parquet
-
-equal_port_values:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/equal_port_values.parquet
-
-equal_port_shares:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/equal_port_shares.parquet
-
-min_var_port_weights:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/min_var_port_weights.parquet
-
-min_var_port_values:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/min_var_port_values.parquet
-
-min_var_port_shares:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/min_var_port_shares.parquet
-
-max_util_port_weights:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/max_util_port_weights.parquet
-
-max_util_port_values:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/max_util_port_values.parquet
-
-max_util_port_shares:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/max_util_port_shares.parquet
-
-max_sharpe_port_weights:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/max_sharpe_port_weights.parquet
-
-max_sharpe_port_values:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/max_sharpe_port_values.parquet
-
-max_sharpe_port_shares:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/max_sharpe_port_shares.parquet
-
-risk_parity_port_weights:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/risk_parity_port_weights.parquet
-
-risk_parity_port_values:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/risk_parity_port_values.parquet
-
-risk_parity_port_shares:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/risk_parity_port_shares.parquet
-
-hrp_port_weights:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/hrp_port_weights.parquet
-
-hrp_port_values:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/hrp_port_values.parquet
-
-hrp_port_shares:
-  type: quant_research.utils.datasets.CustomParquetDataset
-  filepath: data/07_model_output/hrp_port_shares.parquet

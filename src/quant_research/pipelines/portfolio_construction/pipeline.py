@@ -12,7 +12,7 @@ def create_pipeline(**kwargs):
                 dict(
                     factor='momentum_126', 
                     universe='investable_universe', 
-                    date_eom='date_end_of_month',
+                    date_eom='calculation_date',
                     threshold='params:factor_quantile_threshold'
                 ),
                 'momentum_selection',
