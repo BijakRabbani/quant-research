@@ -12,6 +12,9 @@ factor_quantile_threshold: 0.8
 expected_return:
   window: 24
 
+mean_variance:
+  risk_aversion: 1
+
 backtest_params:
   start_date: '2009-12-30'
   end_date: '2024-12-31'
