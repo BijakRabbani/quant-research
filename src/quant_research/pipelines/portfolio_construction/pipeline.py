@@ -1,6 +1,10 @@
 from kedro.pipeline import Pipeline, Node
 from .nodes import (
     select_quantile,
+    calculate_lagged_ic,
+    calculate_grinold_alpha,
+    create_hrp_strategy,
+    create_mean_variance_strategy,
 )
 
 
@@ -17,6 +21,49 @@ def create_pipeline(**kwargs):
                 ),
                 'momentum_selection',
                 name="select_quantile_momentum",
+            ),
+            Node(
+                calculate_lagged_ic,
+                dict(
+                    factor='momentum_126', 
+                    future_return='future_month_return',
+                    dates='date_end_of_month',
+                ),
+                'lagged_momentum_ic',
+                name="calculate_lagged_ic",
+            ),     
+            Node(
+                calculate_grinold_alpha,
+                dict(
+                    lagged_ic='lagged_momentum_ic', 
+                    factor='momentum_126',
+                    universe='momentum_selection',
+                    risk_model='shrinkage_covariance_matrix',
+                    dates='calculation_date',
+                    window='params:expected_return.window',
+                ),
+                'momentum_grinold_alpha',
+                name="calculate_grinold_alpha",
+            ),
+            Node(
+                create_hrp_strategy,
+                dict(
+                    covariance_matrix='shrinkage_covariance_matrix', 
+                    universe='momentum_selection',
+                ),
+                'hrp_momentum_strategy',
+                name="create_hrp_strategy",
+            ),   
+            Node(
+                create_mean_variance_strategy,
+                dict(
+                    covariance_matrix='shrinkage_covariance_matrix',
+                    universe='momentum_selection',
+                    expected_return='momentum_grinold_alpha',
+                    risk_aversion='params:mean_variance.risk_aversion',
+                ),
+                'mean_variance_momentum_strategy',
+                name="create_mean_variance_strategy",
             ),
         ]
     )

@@ -174,3 +174,19 @@ shrinkage_covariance_matrix:
 momentum_selection:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/03_primary/momentum_selection.parquet
+
+lagged_momentum_ic:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/lagged_momentum_ic.parquet
+
+momentum_grinold_alpha:
+  type: quant_research.utils.datasets.CustomParquetDataset
+  filepath: data/03_primary/momentum_grinold_alpha.parquet
+
+hrp_momentum_strategy:
+  type: pickle.PickleDataset
+  filepath: data/07_model_output/hrp_momentum_strategy.pkl
+
+mean_variance_momentum_strategy:
+  type: pickle.PickleDataset
+  filepath: data/07_model_output/mean_variance_momentum_strategy.pkl

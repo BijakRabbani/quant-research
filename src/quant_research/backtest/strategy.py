@@ -1,8 +1,9 @@
 import pandas as pd
+import numpy as np
 import cvxpy as cp
 from scipy.cluster.hierarchy import linkage, to_tree
 from scipy.spatial.distance import squareform
-from quant_research.pipelines.risk_model.nodes import unmelt_covariance_matrix
+from ..pipelines.risk_model.nodes import unmelt_covariance_matrix
 
 
 class TopQuantileStrategy:
@@ -89,7 +90,7 @@ class MinimumVarianceStrategy:
         prob.solve()
 
         return pd.Series(weights.value, index=cov_mat_.index, name='weights')
-
+    
 
 class RiskParityStrategy:
     '''
