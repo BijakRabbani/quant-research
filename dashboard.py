@@ -283,8 +283,6 @@ strategy_descriptions = {
 st.set_page_config(layout="wide")
 st.write('# Quant Strategy')
 
-# info_col, data_col = st.columns([2, 1])
-# with info_col:
 st.info('''
     This dashboard provides an overview of quantitative investment strategy performance and portfolio allocation. 
     It presents historical backtesting results, evaluates strategy performance against the Jakarta Composite Index (JCI), 
@@ -292,6 +290,13 @@ st.info('''
     \n
     **Disclaimer:** Historical performance does not guarantee future results, and all investment decisions remain the sole responsibility of the investor.
     ''')
+
+# Check if Kedro pipeline has been run
+trading_day_path = Path("data/01_raw/date_list.parquet")
+if not trading_day_path.exists():
+    with st.spinner("Running Kedro pipeline. This may take a while..."):
+        with KedroSession.create(project_path=project_root) as session:
+            session.run()
 
 # Load data
 trading_dates, calculation_date, price_close, jci_values, sector_mapping, end_date_IS, risk_free_rate = load_data()
