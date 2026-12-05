@@ -143,7 +143,7 @@ def clean_market_data(data: pd.DataFrame, stock_listed: pd.DataFrame) -> tuple[p
     Clean market data, remove outliers, impute missing price, and separate
     '''
     # Remove outliers
-    data = drop_outliers_iqr(data, 1.5)
+    # data = drop_outliers_iqr(data, 1.5) # Deactivated because not efficient enough
     
     # Impute Price
     data = data.ffill()
