@@ -8,6 +8,7 @@ from kedro.framework.session import KedroSession
 from kedro.utils import find_kedro_project
 import datetime as dt
 import plotly.graph_objects as go
+import plotly.express as px
 from pathlib import Path
 import os
 current_dir = Path.cwd()
@@ -29,8 +30,9 @@ def load_data():
         calculation_date = catalog.load('calculation_date')
         price_close = catalog.load('close')
         jci_values = catalog.load('jci_values')
+        sector_mapping = catalog.load('sector_mapping')
 
-    return trading_dates, calculation_date, price_close, jci_values, end_date_IS, risk_free_rate
+    return trading_dates, calculation_date, price_close, jci_values, sector_mapping, end_date_IS, risk_free_rate
 
 @st.cache_data()
 def load_backtest_result(strategy_name):
@@ -45,62 +47,8 @@ def load_backtest_result(strategy_name):
 
     return cumulative_return, port
 
-def plot_cumulative_return(period):
-    returns = SS.cumulative_return
-    last_date = returns.index[-1]
 
-    if period in {"1M", "3M", "1Y"}:
-        months = {"1M": 1, "3M": 3, "1Y": 12}[period]
-        period_start = last_date - pd.DateOffset(months=months)
-        returns = returns.loc[returns.index >= period_start]
-    elif period == "YTD":
-        period_start = pd.Timestamp(year=last_date.year, month=1, day=1)
-        returns = returns.loc[returns.index >= period_start]
-    elif period == "OOS":
-        returns = returns.loc[returns.index > pd.Timestamp(SS.end_date_IS)]
-
-    fig = go.Figure()
-
-    if returns.empty:
-        fig.add_annotation(text="No data available for this period", showarrow=False)
-        return fig
-
-    # Rebase strategy and benchmark to zero at the selected period's start.
-    returns = (1 + returns).div(1 + returns.iloc[0]) - 1
-
-    strategy_name = returns.columns[0]
-    fig.add_trace(go.Scatter(
-        x=returns.index, y=returns[strategy_name],
-        name=strategy_name, mode="lines", line=dict(width=2),
-    ))
-    fig.add_trace(go.Scatter(
-        x=returns.index, y=returns["JCI"],
-        name="JCI", mode="lines", line=dict(width=2, dash="dot"),
-    ))
-
-    is_end = pd.Timestamp(SS.end_date_IS)
-    if returns.index[0] <= is_end <= returns.index[-1]:
-        fig.add_vline(
-            x=is_end, line_width=2, line_dash="dash", line_color="gray",
-            annotation_text="In-sample End", annotation_position="top",
-        )
-
-    fig.add_hline(y=0, line_width=1, line_color="gray", line_dash="dot")
-    fig.update_layout(
-        # title=f"Cumulative Return: Strategy vs JCI ({period})",
-        yaxis_title="Cumulative Return",
-        yaxis_tickformat=".0%",
-        hovermode="x unified",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02,
-                    xanchor="left", x=0),
-        height=500,
-        template="plotly_white",
-        margin=dict(l=40, r=40, t=10, b=40),
-    )
-    fig.update_xaxes(title="Date")
-    return fig
-
-def create_period_metrics(period):
+def parse_period(period: str):
     dates = SS.port.aum.index
     last_date = dates[-1]
 
@@ -118,6 +66,179 @@ def create_period_metrics(period):
 
     if len(selected_dates) < 2:
         return None
+
+    return selected_dates
+
+
+# def plot_cumulative_return(period):
+#     returns = SS.cumulative_return
+#     selected_dates = parse_period(period)
+#     returns = returns.loc[selected_dates]
+    
+#     fig = go.Figure()
+
+#     if returns.empty:
+#         fig.add_annotation(text="No data available for this period", showarrow=False)
+#         return fig
+
+#     # Rebase strategy and benchmark to zero at the selected period's start.
+#     returns = (1 + returns).div(1 + returns.iloc[0]) - 1
+
+#     strategy_name = returns.columns[0]
+#     fig.add_trace(go.Scatter(
+#         x=returns.index, y=returns[strategy_name],
+#         name=strategy_name, mode="lines", line=dict(width=2),
+#     ))
+#     fig.add_trace(go.Scatter(
+#         x=returns.index, y=returns["JCI"],
+#         name="JCI", mode="lines", line=dict(width=2, dash="dot"),
+#     ))
+
+#     is_end = pd.Timestamp(SS.end_date_IS)
+#     if returns.index[0] <= is_end <= returns.index[-1]:
+#         fig.add_vline(
+#             x=is_end, line_width=2, line_dash="dash", line_color="gray",
+#             annotation_text="In-sample End", annotation_position="top",
+#         )
+
+#     fig.add_hline(y=0, line_width=1, line_color="gray", line_dash="dot")
+#     fig.update_layout(
+#         # title=f"Cumulative Return: Strategy vs JCI ({period})",
+#         yaxis_title="Cumulative Return",
+#         yaxis_tickformat=".0%",
+#         hovermode="x unified",
+#         legend=dict(orientation="h", yanchor="bottom", y=1.02,
+#                     xanchor="left", x=0),
+#         height=500,
+#         template="plotly_white",
+#         margin=dict(l=40, r=40, t=10, b=40),
+#     )
+#     fig.update_xaxes(title="Date")
+#     return fig
+from plotly.subplots import make_subplots
+
+def plot_cumulative_return(period):
+    returns = SS.cumulative_return
+    selected_dates = parse_period(period)
+    returns = returns.loc[selected_dates]
+
+    fig = make_subplots(
+        rows=2, cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.08,
+        row_heights=[0.65, 0.35],
+    )
+
+    if returns.empty:
+        fig.add_annotation(text="No data available for this period", showarrow=False)
+        return fig
+
+    # Rebase strategy and benchmark to zero at selected period's start
+    returns = (1 + returns).div(1 + returns.iloc[0]) - 1
+
+    strategy_name = returns.columns[0]
+
+    # Calculate drawdown
+    wealth = 1 + returns
+    running_max = wealth.cummax()
+    drawdown = wealth / running_max - 1
+
+    # --- Row 1: Cumulative Return ---
+    strategy_color = "#1f77b4"
+    jci_color = "#ff7f0e"
+    fig.add_trace(go.Scatter(
+        x=returns.index,
+        y=returns[strategy_name],
+        name=strategy_name,
+        mode="lines",
+        line=dict(width=2, color=strategy_color)
+    ), row=1, col=1)
+
+    fig.add_trace(go.Scatter(
+        x=returns.index,
+        y=returns["JCI"],
+        name="JCI",
+        mode="lines",
+        line=dict(width=2, dash="dot", color=jci_color),
+    ), row=1, col=1)
+
+    # --- Row 2: Drawdown ---
+    fig.add_trace(go.Scatter(
+        x=drawdown.index,
+        y=drawdown[strategy_name],
+        name=f"{strategy_name} Drawdown",
+        mode="lines",
+        fill="tozeroy",
+        showlegend=False,
+        line=dict(width=1.5, color=strategy_color),
+    ), row=2, col=1)
+
+    fig.add_trace(go.Scatter(
+        x=drawdown.index,
+        y=drawdown["JCI"],
+        name="JCI Drawdown",
+        mode="lines",
+        fill="tozeroy",
+        showlegend=False,
+        line=dict(width=1.5, color=jci_color),
+    ), row=2, col=1)
+
+    # In-sample end marker
+    is_end = pd.Timestamp(SS.end_date_IS)
+
+    if returns.index[0] <= is_end <= returns.index[-1]:
+        fig.add_vline(
+            x=is_end,
+            line_width=2,
+            line_dash="dash",
+            line_color="gray",
+            annotation_text="In-sample End",
+            annotation_position="top",
+        )
+
+    # Zero reference lines
+    fig.add_hline(
+        y=0, line_width=1, line_color="gray", line_dash="dot",
+        row=1, col=1
+    )
+
+    fig.add_hline(
+        y=0, line_width=1, line_color="gray", line_dash="dot",
+        row=2, col=1
+    )
+
+    fig.update_layout(
+        hovermode="x unified",
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0,
+        ),
+        height=650,
+        template="plotly_white",
+        margin=dict(l=40, r=40, t=40, b=40),
+    )
+
+    fig.update_yaxes(
+        title_text="Cumulative Return",
+        tickformat=".0%",
+        row=1, col=1,
+    )
+
+    fig.update_yaxes(
+        title_text="Drawdown",
+        tickformat=".0%",
+        row=2, col=1,
+    )
+
+    fig.update_xaxes(title_text="Date", row=2, col=1)
+
+    return fig
+
+def create_period_metrics(period):
+    selected_dates = parse_period(period)
 
     aum = SS.port.aum.loc[selected_dates]
     turnover = SS.port.turnover.loc[SS.port.turnover.index.isin(selected_dates)]
@@ -137,6 +258,53 @@ def create_period_metrics(period):
     return pd.concat([strategy_metrics, benchmark_metrics], axis=1)
 
 
+def plot_drawdown(period: str) -> go.Figure:
+    selected_dates = parse_period(period)
+    aum = SS.port.aum.loc[selected_dates]
+    drawdown = (aum / aum.cummax() - 1).fillna(0)
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=drawdown.index, y=drawdown,
+        name="Drawdown", mode="lines", line=dict(width=2, color="red"),
+    ))
+
+    is_end = pd.Timestamp(SS.end_date_IS)
+    if drawdown.index[0] <= is_end <= drawdown.index[-1]:
+        fig.add_vline(
+            x=is_end, line_width=2, line_dash="dash", line_color="gray",
+            annotation_text="In-sample End", annotation_position="top",
+        )
+
+    # fig.update_layout(
+    #     yaxis_title="Drawdown",
+    #     yaxis_tickformat=".0%",
+    #     hovermode="x unified",
+    #     legend=dict(orientation="h", yanchor="bottom", y=1.02,
+    #                 xanchor="left", x=0),
+    #     height=500,
+    #     template="plotly_white",
+    #     margin=dict(l=40, r=40, t=10, b=40),
+    # )
+    fig.add_trace(go.Scatter(
+        x=drawdown.index,
+        y=drawdown * 100,
+        fill="tozeroy",
+        mode="lines",
+        name="Drawdown"
+    ))
+
+    fig.update_layout(
+        title="Portfolio Drawdown",
+        yaxis_title="Drawdown (%)",
+        template="plotly_white",
+        hovermode="x unified",
+        showlegend=False
+    )
+    fig.update_xaxes(title="Date")
+    return fig
+
+
 def calculate_target_shares(target_weights: pd.Series, prices: pd.Series, aum: float, lot_size: int = 100) -> pd.DataFrame:
     df = pd.DataFrame({
         "weight": target_weights,
@@ -153,6 +321,40 @@ def calculate_target_shares(target_weights: pd.Series, prices: pd.Series, aum: f
 
     df["allocated_value"] = df["target_shares"] * df["price"]
     return df
+
+
+def plot_sector_distribution(sector_table: pd.DataFrame) -> go.Figure:
+    sector_distribution = (
+        sector_table
+        .groupby("sector")["weight"]
+        .sum()
+        .sort_values(ascending=False)
+        .reset_index()
+    )
+    fig = px.bar(
+        sector_distribution,
+        x="weight",
+        y="sector",
+        color="sector",
+        orientation="h",
+        text=sector_distribution["weight"].map("{:.1%}".format),
+    )
+
+    fig.update_layout(
+        xaxis_title="Portfolio Weight",
+        yaxis_title=None,
+        xaxis_tickformat=".0%",
+        showlegend=False,
+        height=350,
+        template="plotly_white",
+    )
+
+    fig.update_traces(
+        textposition="outside",
+        cliponaxis=False,
+    )
+    return fig
+
 
 strategy_descriptions = {
     "hrp_momentum_strategy": """
@@ -185,7 +387,7 @@ st.info('''
     ''')
 
 # Load data
-trading_dates, calculation_date, price_close, jci_values, end_date_IS, risk_free_rate = load_data()
+trading_dates, calculation_date, price_close, jci_values, sector_mapping, end_date_IS, risk_free_rate = load_data()
 SS.end_date_IS = end_date_IS
 SS.jci_values = jci_values
 SS.risk_free_rate = risk_free_rate
@@ -250,6 +452,7 @@ with performance_tab:
     with left:
         st.subheader('Cumulative Performance')
         st.plotly_chart(plot_cumulative_return(period), use_container_width=True)
+        # st.plotly_chart(plot_drawdown(period), use_container_width=True)
 
     with right:
         st.subheader(f"Metrics: {period}")
@@ -297,7 +500,16 @@ with rebalancing_tab:
             "target_shares": "{:,.0f}",
             "allocated_value": "{:,.0f}",
         })
-        st.write(f'Current AUM: IDR {aum:,.0f}')
-        st.write(f'Remaining cash after rebalancing: IDR {aum - target_table["allocated_value"].sum():,.0f}')
-        st.table(target_table_styled)
-        
+
+        target_table_col, sector_distribution_col = st.columns([1, 1])
+        with target_table_col:
+            st.write(f'Current AUM: IDR {aum:,.0f}')
+            st.write(f'Remaining cash after rebalancing: IDR {aum - target_table["allocated_value"].sum():,.0f}')
+            st.table(target_table_styled)
+
+        with sector_distribution_col:
+            st.subheader("Sector Distribution")
+            sector_table = target_table.join(sector_mapping, how='left')
+
+            sector_fig = plot_sector_distribution(sector_table)
+            st.plotly_chart(sector_fig, use_container_width=True)

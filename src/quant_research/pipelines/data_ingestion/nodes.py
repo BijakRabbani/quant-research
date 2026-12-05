@@ -285,6 +285,16 @@ def get_first_of_month_dates_in_sample(date_list: pd.Series,  start_date_IS: str
     return date_fom
 
 
+def get_sector_mapping(ksei_data: pd.DataFrame) -> pd.DataFrame:
+    '''
+    Get sector mapping for each stock
+    '''
+    data = ksei_data[['Securities Code','Sec. sector']]
+    data.columns = ['stock','sector']
+    data = data.set_index('stock')
+    return data
+
+
 @matrix_op
 def calculate_daily_return(data: pd.DataFrame) -> pd.DataFrame:
     return np.log(data / data.shift(1))

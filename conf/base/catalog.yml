@@ -15,6 +15,10 @@ listing_data:
   key_column: stock
   sort_by: stock
 
+sector_mapping:
+  type: pandas.ParquetDataset
+  filepath: data/01_raw/sector_mapping.parquet
+
 jci_values:
   type: quant_research.utils.datasets.CustomParquetDataset
   filepath: data/01_raw/jci_value.parquet

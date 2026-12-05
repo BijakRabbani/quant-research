@@ -15,7 +15,8 @@ from .nodes import (
     calculate_monthly_return,
     calculate_future_month_return,
     get_calculation_dates,
-    get_rebalancing_dates
+    get_rebalancing_dates,
+    get_sector_mapping,
 )
 
 def create_pipeline(**kwargs):
@@ -32,6 +33,12 @@ def create_pipeline(**kwargs):
                 "ksei_raw_data",
                 "listing_data",
                 name="update_listing_data",
+            ),
+            Node(
+                get_sector_mapping,
+                "ksei_raw_data",
+                "sector_mapping",
+                name="get_sector_mapping",
             ),
             Node(
                 ingest_jci_value,
