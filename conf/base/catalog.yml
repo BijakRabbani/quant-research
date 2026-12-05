@@ -190,3 +190,7 @@ hrp_momentum_strategy:
 mean_variance_momentum_strategy:
   type: pickle.PickleDataset
   filepath: data/07_model_output/mean_variance_momentum_strategy.pkl
+
+hrp_momentum_strategy_backtest_result:
+  type: pickle.PickleDataset
+  filepath: data/07_model_output/hrp_momentum_strategy_backtest_result.pkl
