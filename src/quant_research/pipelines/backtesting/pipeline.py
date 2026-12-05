@@ -6,7 +6,7 @@ def create_pipeline(**kwargs):
         [
             Node(
                 run_backtest,
-                ['hrp_momentum_strategy', 'rebalancing_date', 'date_list', 'adj_close', 'params:backtest_params'],
+                ['hrp_momentum_strategy', 'rebalancing_date', 'date_list', 'adj_close', 'params:backtest_params_prod'],
                 "hrp_momentum_strategy_backtest_result",
                 name="run_backtest_hrp_momentum_strategy",
             ),

@@ -23,3 +23,12 @@ backtest_params:
   buy_fee: 0.0015
   sell_fee: 0.0025
   slippage_cost: 0.001
+
+backtest_params_prod:
+  start_date: '2009-12-30'
+  end_date: null
+  initial_cash: 1000000000000
+  risk_free_rate: ${risk_free_rate}
+  buy_fee: 0.0015
+  sell_fee: 0.0025
+  slippage_cost: 0.001

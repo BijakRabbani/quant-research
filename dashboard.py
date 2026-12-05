@@ -9,6 +9,7 @@ from kedro.utils import find_kedro_project
 import datetime as dt
 import plotly.graph_objects as go
 import plotly.express as px
+from plotly.subplots import make_subplots
 from pathlib import Path
 import os
 current_dir = Path.cwd()
@@ -69,53 +70,6 @@ def parse_period(period: str):
 
     return selected_dates
 
-
-# def plot_cumulative_return(period):
-#     returns = SS.cumulative_return
-#     selected_dates = parse_period(period)
-#     returns = returns.loc[selected_dates]
-    
-#     fig = go.Figure()
-
-#     if returns.empty:
-#         fig.add_annotation(text="No data available for this period", showarrow=False)
-#         return fig
-
-#     # Rebase strategy and benchmark to zero at the selected period's start.
-#     returns = (1 + returns).div(1 + returns.iloc[0]) - 1
-
-#     strategy_name = returns.columns[0]
-#     fig.add_trace(go.Scatter(
-#         x=returns.index, y=returns[strategy_name],
-#         name=strategy_name, mode="lines", line=dict(width=2),
-#     ))
-#     fig.add_trace(go.Scatter(
-#         x=returns.index, y=returns["JCI"],
-#         name="JCI", mode="lines", line=dict(width=2, dash="dot"),
-#     ))
-
-#     is_end = pd.Timestamp(SS.end_date_IS)
-#     if returns.index[0] <= is_end <= returns.index[-1]:
-#         fig.add_vline(
-#             x=is_end, line_width=2, line_dash="dash", line_color="gray",
-#             annotation_text="In-sample End", annotation_position="top",
-#         )
-
-#     fig.add_hline(y=0, line_width=1, line_color="gray", line_dash="dot")
-#     fig.update_layout(
-#         # title=f"Cumulative Return: Strategy vs JCI ({period})",
-#         yaxis_title="Cumulative Return",
-#         yaxis_tickformat=".0%",
-#         hovermode="x unified",
-#         legend=dict(orientation="h", yanchor="bottom", y=1.02,
-#                     xanchor="left", x=0),
-#         height=500,
-#         template="plotly_white",
-#         margin=dict(l=40, r=40, t=10, b=40),
-#     )
-#     fig.update_xaxes(title="Date")
-#     return fig
-from plotly.subplots import make_subplots
 
 def plot_cumulative_return(period):
     returns = SS.cumulative_return
@@ -256,53 +210,6 @@ def create_period_metrics(period):
     benchmark_metrics.name = "JCI"
 
     return pd.concat([strategy_metrics, benchmark_metrics], axis=1)
-
-
-def plot_drawdown(period: str) -> go.Figure:
-    selected_dates = parse_period(period)
-    aum = SS.port.aum.loc[selected_dates]
-    drawdown = (aum / aum.cummax() - 1).fillna(0)
-
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=drawdown.index, y=drawdown,
-        name="Drawdown", mode="lines", line=dict(width=2, color="red"),
-    ))
-
-    is_end = pd.Timestamp(SS.end_date_IS)
-    if drawdown.index[0] <= is_end <= drawdown.index[-1]:
-        fig.add_vline(
-            x=is_end, line_width=2, line_dash="dash", line_color="gray",
-            annotation_text="In-sample End", annotation_position="top",
-        )
-
-    # fig.update_layout(
-    #     yaxis_title="Drawdown",
-    #     yaxis_tickformat=".0%",
-    #     hovermode="x unified",
-    #     legend=dict(orientation="h", yanchor="bottom", y=1.02,
-    #                 xanchor="left", x=0),
-    #     height=500,
-    #     template="plotly_white",
-    #     margin=dict(l=40, r=40, t=10, b=40),
-    # )
-    fig.add_trace(go.Scatter(
-        x=drawdown.index,
-        y=drawdown * 100,
-        fill="tozeroy",
-        mode="lines",
-        name="Drawdown"
-    ))
-
-    fig.update_layout(
-        title="Portfolio Drawdown",
-        yaxis_title="Drawdown (%)",
-        template="plotly_white",
-        hovermode="x unified",
-        showlegend=False
-    )
-    fig.update_xaxes(title="Date")
-    return fig
 
 
 def calculate_target_shares(target_weights: pd.Series, prices: pd.Series, aum: float, lot_size: int = 100) -> pd.DataFrame:

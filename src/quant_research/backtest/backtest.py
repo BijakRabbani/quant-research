@@ -37,10 +37,12 @@ def run_backtest(
     Super simple backtest.
     Only use close price for execution and valuation.
     '''
-    stocks = strategy.universe.sort_values().unique()
+    if backtest_params['end_date'] is None:
+        backtest_params['end_date'] = trading_dates.max()
     trading_dates = trading_dates[(trading_dates >= backtest_params['start_date']) & (trading_dates <= backtest_params['end_date'])]
-    port = Portfolio(backtest_params['initial_cash'], trading_dates.iloc[0], stocks)
     rebalancing_dates = rebalancing_dates[(rebalancing_dates >= backtest_params['start_date']) & (rebalancing_dates <= backtest_params['end_date'])]
+    stocks = strategy.universe.sort_values().unique()
+    port = Portfolio(backtest_params['initial_cash'], trading_dates.iloc[0], stocks)
     for date in tqdm(trading_dates):
         
         curr_price = price.loc[date]
