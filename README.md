@@ -39,6 +39,16 @@ The notebooks are numbered to follow the current research sequence:
     - Implement and compare portfolio construction methods such as minimum variance optimization, risk parity, hierarchical risk parity, and mean variance optimization.
     - Backtest the portfolios while accounting for transaction costs.
 
+## Portfolio Dashboard
+
+The repository includes an interactive Streamlit dashboard for exploring portfolio performance and supporting portfolio analysis. The dashboard uses outputs from the Kedro pipeline and provides the following features:
+
+- **Performance monitoring:** Visualize cumulative portfolio returns against the JCI benchmark, with configurable date ranges and an in-sample/out-of-sample period marker.
+- **Risk analysis:** Examine historical drawdowns and compare portfolio performance across in-sample and out-of-sample periods.
+- **Performance metrics:** Review key portfolio performance and risk metrics, including annualized return, volatility, Sharpe ratio, and maximum drawdown.
+- **Portfolio allocation:** Inspect portfolio composition and sector distribution.
+- **Rebalancing support:** Review target portfolio weights and corresponding share quantities based on the selected portfolio allocation and available AUM.
+
 ## Limitation
 A major limitation of this project is potential survivorship bias. The current implementation does not account for delisting dates, and Yahoo Finance may not provide historical price data for some delisted stocks. As a result, the historical universe and backtest may omit stocks that later delisted and their subsequent returns.
 
